@@ -1,65 +1,149 @@
-import Image from "next/image";
+"use client";
 
-export default function Home() {
-  return (
-    <div className="flex min-h-screen items-center justify-center bg-zinc-50 font-sans dark:bg-black">
-      <main className="flex min-h-screen w-full max-w-3xl flex-col items-center justify-between py-32 px-16 bg-white dark:bg-black sm:items-start">
-        <Image
-          className="dark:invert"
-          src="/next.svg"
-          alt="Next.js logo"
-          width={100}
-          height={20}
-          priority
-        />
-        <div className="flex flex-col items-center gap-6 text-center sm:items-start sm:text-left">
-          <h1 className="max-w-xs text-3xl font-semibold leading-10 tracking-tight text-black dark:text-zinc-50">
-            To get started, edit the page.js file.
-          </h1>
-          <p className="max-w-md text-lg leading-8 text-zinc-600 dark:text-zinc-400">
-            Looking for a starting point or more instructions? Head over to{" "}
-            <a
-              href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Templates
-            </a>{" "}
-            or the{" "}
-            <a
-              href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Learning
-            </a>{" "}
-            center.
-          </p>
+import { useState } from "react";
+
+/* ================= WORDS ================= */
+
+const WORDS = [
+  "SEARCH",
+  "MODEL",
+  "INFERENCE",
+  "PUZZLE",
+  "AGENT",
+  "ZKML",
+  "TEE",
+  "OPEN",
+  "GRADIENT"
+];
+
+/* GRID */
+
+const GRID = [
+  "SSMWORDKNUS",
+  "EWSEARCHJJS",
+  "TPSHBDSASOJ",
+  "EFSGLOVEFJK",
+  "NNUCRSEESRT",
+  "JPSNKEPSENT",
+  "ODLSCALLVEC",
+  "YRSAKBRAXHY",
+  "DTPSYXLXOEP",
+  "SEEPUZZLESF",
+].map(r => r.split(""));
+
+export default function Page() {
+  const [selected,setSelected]=useState([]);
+  const [found,setFound]=useState([]);
+
+  function toggle(r,c){
+    const key=`${r}-${c}`;
+
+    setSelected(prev =>
+      prev.includes(key)
+        ? prev.filter(k=>k!==key)
+        : [...prev,key]
+    );
+  }
+
+  function checkWord(){
+    const word=selected.map(k=>{
+      const [r,c]=k.split("-");
+      return GRID[r][c];
+    }).join("");
+
+    if(WORDS.includes(word) && !found.includes(word)){
+      setFound(f=>[...f,word]);
+    }
+
+    setSelected([]);
+  }
+
+  return(
+    <main className="min-h-screen bg-[#f7f4ef] flex flex-col items-center px-4">
+
+      {/* Header */}
+      <div className="mt-6 text-center">
+        <img src="/logo.png" className="w-14 mx-auto mb-2"/>
+        <h1 className="tracking-[.35em] font-light text-sm sm:text-base">
+          OPEN GRADIENT
+        </h1>
+        <p className="text-xs tracking-widest text-gray-500 mt-1">
+          Sovereign AI Word Search
+        </p>
+      </div>
+
+      {/* Layout */}
+      <div className="mt-6 w-full max-w-4xl flex flex-col lg:flex-row gap-6 justify-center">
+
+        {/* Grid */}
+        <div className="grid grid-cols-10 gap-1 bg-white p-3 sm:p-5 rounded-xl shadow mx-auto">
+
+          {GRID.map((row,r)=>
+            row.map((l,c)=>{
+              const key=`${r}-${c}`;
+              const active=selected.includes(key);
+
+              return(
+                <div
+                  key={key}
+                  onClick={()=>toggle(r,c)}
+                  className={`
+                    aspect-square
+                    w-8 sm:w-10 md:w-11
+                    flex items-center justify-center
+                    font-semibold select-none
+                    cursor-pointer rounded-md
+                    transition-all duration-150
+                    ${active
+                      ?"bg-yellow-300 scale-105"
+                      :"bg-gray-100 hover:bg-gray-200"}
+                  `}
+                >
+                  {l}
+                </div>
+              )
+            })
+          )}
+
         </div>
-        <div className="flex flex-col gap-4 text-base font-medium sm:flex-row">
-          <a
-            className="flex h-12 w-full items-center justify-center gap-2 rounded-full bg-foreground px-5 text-background transition-colors hover:bg-[#383838] dark:hover:bg-[#ccc] md:w-[158px]"
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
+
+        {/* Word List */}
+        <div className="bg-white p-5 rounded-xl shadow w-full lg:w-64">
+
+          <h2 className="font-semibold mb-3 text-center lg:text-left">
+            Find These
+          </h2>
+
+          <div className="grid grid-cols-3 lg:grid-cols-1 gap-2 text-center lg:text-left">
+            {WORDS.map(w=>(
+              <div
+                key={w}
+                className={`text-sm
+                  ${found.includes(w)
+                    ?"line-through text-green-600"
+                    :"text-gray-700"}
+                `}
+              >
+                {w}
+              </div>
+            ))}
+          </div>
+
+          <button
+            onClick={checkWord}
+            className="mt-4 w-full bg-black text-white py-3 rounded-lg active:scale-95 transition"
           >
-            <Image
-              className="dark:invert"
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={16}
-              height={16}
-            />
-            Deploy Now
-          </a>
-          <a
-            className="flex h-12 w-full items-center justify-center rounded-full border border-solid border-black/[.08] px-5 transition-colors hover:border-transparent hover:bg-black/[.04] dark:border-white/[.145] dark:hover:bg-[#1a1a1a] md:w-[158px]"
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Documentation
-          </a>
+            Check Selection
+          </button>
+
         </div>
-      </main>
-    </div>
+
+      </div>
+
+      <div className="mt-8 text-xs tracking-widest text-gray-400 text-center">
+        Built by Maharshi • OpenGradient
+      </div>
+
+    </main>
   );
 }
